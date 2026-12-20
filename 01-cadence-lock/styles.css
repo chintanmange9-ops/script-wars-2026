@@ -64,6 +64,15 @@ h1 span { color: var(--accent); }
   box-shadow: 3px 3px 0 var(--ink);
 }
 
+.back-link {
+  display: inline-block; margin-bottom: 10px;
+  font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--ink); text-decoration: none;
+  border: 2px solid var(--ink); border-radius: 999px; background: #fff; padding: 5px 12px;
+  box-shadow: 2px 2px 0 var(--ink); transition: transform .12s, box-shadow .12s, background .12s;
+}
+.back-link:hover { background: var(--yellow); transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--ink); }
+
 .card {
   background: var(--card);
   border: 2px solid var(--ink);
