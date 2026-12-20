@@ -32,8 +32,7 @@ Built solo for Script Wars 2026 by Chintan Mange (DJSCE, Mumbai).
 
 ## Task #05 GateCraft — README questions (from the official brief)
 
-Screenshot: `.playwright-mcp/gatecraft-goa.png` in the workspace (Half Adder preset loaded,
-toolbar in the GoaBuilds style, board with AND/LED path visible).
+![GateCraft — Half Adder preset loaded](screenshots/gatecraft.png)
 
 **Q1 — Walk through two ticks of the SR-Latch in `stepSimulation` terms; what breaks without a second buffer?**
 GateCraft's engine is `step()` in `05-gatecraft/app.js`. Every tick it (1) computes a fresh
@@ -65,6 +64,8 @@ continues past every imported ID instead of reusing one. `loadData` also validat
 
 ## Task #02 PixelReplay — README questions (from the official brief)
 
+![PixelReplay — GoaBuilds tracks-card style](screenshots/pixelreplay.png)
+
 **Q1 — What exactly is pushed to the undo stack for a 5-cell drag, and how is the original color protected if the pointer revisits a cell?**
 Nothing per-cell is pushed mid-drag. During the drag, changes collect in a `Map` keyed by cell
 index: the first time a cell is touched we record its `before` color once; later touches of the
@@ -79,3 +80,88 @@ in order using `setTimeout` at `600ms ÷ speed`. Speed is read when the replay s
 controls are disabled and grid input is locked during playback, and the handlers also guard on
 the playing flag — so Clear (and any other edit) cannot occur mid-replay, and the queue cannot be
 mutated under the player. When playback finishes, controls re-enable with the final board intact.
+
+## Task #01 CadenceLock — README questions (from the official brief)
+
+![CadenceLock — enroll/verify screen](screenshots/cadence-lock.png)
+
+**Q1 — Type 5 letters, Backspace twice, then hold Shift for a capital: how do timestamps stay synced?**
+All capture goes through one listener, `els.capture.addEventListener('keydown', …)` in
+`01-cadence-lock/app.js`. Held-key repeats are dropped first (`if (e.repeat) { e.preventDefault(); return; }`),
+as are Ctrl/Meta/Alt chords. Backspace never reaches the recording path: it calls
+`popLastTiming()`, which pops `chars`, `timestamps`, **and** `intervals` together — so the next
+keypress measures its interval from the new last timestamp, with no off-by-one. Only
+`e.key.length === 1` events are recorded: `now = performance.now()`, push
+`now - timestamps[timestamps.length-1]` to `intervals`, then push `now`/`e.key`.
+The Shift keydown itself has `e.key === "Shift"` (length > 1), so it is ignored and **does not
+move the clock**; the capital letter arrives as its own single-char keydown (`"A"`) and is timed
+normally. Paste is blocked on the `paste` event. Finally, `saveEnrollAttempt()`/`verifyAttempt()`
+reject any attempt where `intervals.length !== text.length - 1 || chars.join('') !== text`, so a
+desynced attempt can never be scored.
+
+**Q2 — Saved gap 200ms, typed 300ms: exact score? What does the tolerance slider change?**
+In `verifyAttempt()` each interval is scored independently:
+`relPct = |act - exp| / max(exp,1) × 100` → `|300-200|/200×100 = 50` → the per-interval
+`score = max(0, 100 - relPct) = 50`. The headline similarity is the mean of all interval scores.
+Grant requires the text to match **and** `similarity >= threshold` where
+`threshold = 100 - tolerance`. The slider's `input` listener updates the `tolerance` variable and
+both labels live (±% and the numeric threshold); the same tolerance also drives the per-interval
+`within` flags (green/red bars). So dragging ±35% → threshold 65 denies a 50; dragging to ±50%
+→ threshold 50 grants it (text still must match exactly).
+
+## Task #03 PortalTab — README questions (from the official brief)
+
+![PortalTab — waiting-for-second-window HUD](screenshots/portal-tab.png)
+
+**Q1 — Exact BroadcastChannel values on crossing; how is Y adjusted when Window B sits lower?**
+Two message types. Heartbeat (every 400ms): `{type:"bounds", bounds:{id, born, active, x:screenX,
+y:screenY, w:outerWidth, h:outerHeight, ts}}`. Handoff (once): `{type:"transfer", to:<peerId>,
+ball:{y, vx, vy, fromRight}}`. The Y math is screen-space both ways: the sender computes its
+global screen Y, `gy = ball.y + chromeTop()` (`chromeTop() = outerHeight - innerHeight`), and
+sends `y = gy - peer.y` (peer `screenY` from its bounds) — that is the ball's Y in the receiver's
+outer-window coordinate space, so a lower Window B (larger `screenY`) correctly receives a smaller
+offset. The receiver converts back to canvas space in `channel.onmessage`:
+`ball.y = clamp(d.ball.y - chromeTop(), R, canvas.height - R)`, enters at the opposite edge
+(`R+2` or `width-R-2`), and copies `vx`/`vy` unchanged. Peer adjacency is checked from bounds:
+vertical overlap ≥ 60px and the peer's edge within 90px of mine, with heartbeats older than
+1.5s expired (portal reverts to a solid wall).
+
+**Q2 — The exact portal frame: how are duplicate handoffs/balls prevented?**
+Physics runs in one `requestAnimationFrame` `frame()` loop, gated on this window owning the ball
+(`active`). On the crossing frame (`ball.x > width - R` with a live right neighbour, delivery
+elsewhere symmetric), the code posts the single `transfer` message and **immediately** calls
+`loseBall()` → `active = false`. Because the whole physics block is `if (active && …)`, the
+crossing condition cannot fire again next frame — exactly one message, and the sender draws no
+ball ("ball is in the other window") instead of respawning a clone. The receiver only activates on
+a message addressed to its own ID (`d.to === ID`) and sets a 0.25s spawn cooldown. Two-owner
+starts are prevented by the born-timestamp yield: a younger window that hears an elder's bounds
+cedes ownership. If the owner later closes, the eldest surviving inactive window reclaims after
+1.6s with no peer claiming `active` — or instantly via the **Reset / Spawn ball** button.
+
+## Task #04 LogStream 50K — README questions (from the official brief)
+
+![LogStream — 50K logs, virtualized rows](screenshots/logstream.png)
+
+**Q1 — How are `.log-row` elements updated on scroll; why can the count never exceed 60?**
+It re-renders the visible slice (no fixed pool): `render()` is rAF-throttled, computes
+`start = max(0, floor(scrollTop / ROW_H) - OVERSCAN)` and
+`end = min(filtered.length, start + MAX_ROWS)` with `MAX_ROWS = 56`, plus a hard clamp
+(`if (end - start > MAX_ROWS) end = start + MAX_ROWS`). It builds that slice in a
+`DocumentFragment` (rows are built with `textContent` only) and swaps it in with
+`rowsEl.replaceChildren(frag)`. The DOM therefore holds `end - start ≤ 56` rows by construction —
+zooming out grows `clientHeight` (fewer start rows) but `end` is still capped 56 past `start`, so
+`document.querySelectorAll('.log-row').length` can never pass 60 (the header shows this live
+counter; typical value ~26). The spacer div keeps full `filtered.length × ROW_H` scrollbar height.
+
+**Q2 — Sticky scroll vs. user scroll-up; how does Next Match land exactly under a filter?**
+One boolean, `state.pinned`, arbitrates. The stream interval (5 logs / 200ms = 25/s) appends,
+grows the spacer, and only `if (state.pinned)` sets `vp.scrollTop = vp.scrollHeight`. The scroll
+listener recomputes `atBottom = scrollTop + clientHeight >= scrollHeight - 4` on every scroll
+event: the programmatic jump lands exactly at the bottom, so `atBottom` stays true and the pin
+survives; a genuine user scroll-up makes it false, which unpins and reveals **Jump to Latest ↓**.
+`Pause` stops the interval from generating at all (not just rendering). Filtering: `matches(log)`
+applies level **and** keyword together — `rebuildFiltered()` filters the full history through it,
+and live arrivals are pushed only if they still match. `findMatches()` collects matching indices
+**in the filtered array**, and `jump()` sets `scrollTop = matchIdx × ROW_H - clientHeight/2`;
+since the spacer height is `filtered.length × ROW_H`, a filtered index maps directly to pixels,
+so Next/Prev land on the exact row with the highlight rendered from `state.matchIdx`.
