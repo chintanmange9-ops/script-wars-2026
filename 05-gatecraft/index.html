@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GateCraft — digital logic simulator</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>GATE<span class="accent">CRAFT</span></h1>
+  <div class="controls">
+    <button id="playBtn" type="button">▶ Play</button>
+    <button id="stepBtn" type="button">⏭ Single step</button>
+    <label>Speed <input id="speed" type="range" min="1" max="30" value="8"> <span id="speedVal">8</span> ticks/s</label>
+    <span id="tickCount" class="muted">tick 0</span>
+  </div>
+</header>
+<div class="toolbar">
+  <span class="label">Add:</span>
+  <button class="add" data-add="AND" type="button">AND</button>
+  <button class="add" data-add="OR" type="button">OR</button>
+  <button class="add" data-add="NOT" type="button">NOT</button>
+  <button class="add" data-add="XOR" type="button">XOR</button>
+  <button class="add" data-add="TOGGLE" type="button">Toggle Input</button>
+  <button class="add" data-add="LED" type="button">LED Output</button>
+  <span class="sep"></span>
+  <button id="presetHalf" type="button">Load Half Adder</button>
+  <button id="presetLatch" type="button">Load SR-Latch</button>
+  <span class="sep"></span>
+  <button id="saveBtn" type="button">⬇ Save JSON</button>
+  <label class="filebtn">⬆ Load JSON <input id="loadFile" type="file" accept=".json,application/json" class="hidden"></label>
+  <button id="deleteBtn" type="button" class="danger">Delete selected</button>
+  <button id="clearBtn" type="button">Clear board</button>
+</div>
+<main>
+  <svg id="board" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid meet" aria-label="Circuit board">
+    <defs>
+      <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+        <circle cx="1.5" cy="1.5" r="1.5" fill="#2b3a58"></circle>
+      </pattern>
+    </defs>
+    <rect width="960" height="600" fill="url(#grid)"></rect>
+    <g id="wires"></g>
+    <g id="comps"></g>
+  </svg>
+  <p class="help muted">Drag components to move · click an output pin (right) then an input pin (left) to wire · click a Toggle to flip it · click a wire/component to select, then Delete. Simulation: Play or Single-step — every tick computes all gates from the previous tick's values, so feedback loops (SR-Latch) settle without recursion. Board auto-saves locally.</p>
+  <p id="status" class="muted"></p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

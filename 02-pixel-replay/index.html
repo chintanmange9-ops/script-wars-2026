@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelReplay — Script Wars Task #02</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1>PixelReplay</h1>
+      <p>Script Wars · Task #02 · 16 × 16 pixel board</p>
+    </header>
+
+    <section class="toolbar" aria-label="Drawing tools">
+      <div class="group palette-group" role="group" aria-label="Color palette">
+        <button type="button" class="swatch" data-color="#111827" style="--swatch:#111827" aria-label="Black"></button>
+        <button type="button" class="swatch" data-color="#ef4444" style="--swatch:#ef4444" aria-label="Red"></button>
+        <button type="button" class="swatch" data-color="#f97316" style="--swatch:#f97316" aria-label="Orange"></button>
+        <button type="button" class="swatch" data-color="#eab308" style="--swatch:#eab308" aria-label="Yellow"></button>
+        <button type="button" class="swatch" data-color="#22c55e" style="--swatch:#22c55e" aria-label="Green"></button>
+        <button type="button" class="swatch" data-color="#06b6d4" style="--swatch:#06b6d4" aria-label="Cyan"></button>
+        <button type="button" class="swatch" data-color="#3b82f6" style="--swatch:#3b82f6" aria-label="Blue"></button>
+        <button type="button" class="swatch" data-color="#8b5cf6" style="--swatch:#8b5cf6" aria-label="Violet"></button>
+        <button type="button" class="swatch" data-color="#ec4899" style="--swatch:#ec4899" aria-label="Pink"></button>
+        <button type="button" class="swatch" data-color="#9ca3af" style="--swatch:#9ca3af" aria-label="Gray"></button>
+        <label class="custom-color">
+          Custom
+          <input type="color" id="customColor" value="#111827" aria-label="Custom color">
+        </label>
+        <button type="button" id="eraserBtn" class="tool-btn" aria-pressed="false">Eraser</button>
+      </div>
+
+      <div class="group">
+        <button type="button" id="undoBtn" class="action-btn">Undo</button>
+        <button type="button" id="redoBtn" class="action-btn">Redo</button>
+        <button type="button" id="clearBtn" class="action-btn">Clear</button>
+      </div>
+
+      <div class="group replay-group">
+        <label class="speed-label">
+          Speed
+          <select id="speedSelect" aria-label="Replay speed">
+            <option value="1" selected>1x</option>
+            <option value="2">2x</option>
+            <option value="4">4x</option>
+          </select>
+        </label>
+        <button type="button" id="replayBtn" class="action-btn primary">Time-Lapse Replay</button>
+      </div>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <section id="grid" class="grid" aria-label="16 by 16 drawing board"></section>
+
+    <p class="hint">Click and drag to paint. Ctrl+Z to undo, Ctrl+Y to redo. Your board auto-saves in this browser.</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

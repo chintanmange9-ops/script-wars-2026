@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PortalTab — cross-window physics</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="hud">
+  <div class="hud-title">PORTAL<span class="accent">TAB</span></div>
+  <div id="hudStatus">Waiting for second window…</div>
+  <div id="hudInfo" class="muted"></div>
+  <button id="openPeer" type="button">Open 2nd window ↗</button>
+  <div class="muted small">1) Click “Open 2nd window” (or open this page again). 2) Place the two windows side by side with edges touching. 3) Drag the ball and flick it through the glowing edge. There is ONE shared ball: it disappears here and appears in the other window.</div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

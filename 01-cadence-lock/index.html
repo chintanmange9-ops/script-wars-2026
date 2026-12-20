@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CadenceLock Lite — Script Wars Task #01</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="wrap top">
+    <div>
+      <h1>CadenceLock <span>Lite</span></h1>
+      <p class="sub">Keystroke-dynamics authenticator — your rhythm is the password.</p>
+    </div>
+    <span class="badge">Script Wars · Task #01 · 100 pts</span>
+  </header>
+
+  <main class="wrap">
+    <section class="card controls" aria-label="Mode and tolerance">
+      <div class="tabs" role="tablist" aria-label="Mode">
+        <button id="tab-enroll" class="tab active" role="tab" aria-selected="true" type="button">1 · Enroll (3×)</button>
+        <button id="tab-verify" class="tab" role="tab" aria-selected="false" type="button">2 · Verify</button>
+      </div>
+
+      <div class="slider-row">
+        <label for="tolerance">Tolerance <strong id="tolerance-value">±35%</strong></label>
+        <input id="tolerance" type="range" min="5" max="90" step="5" value="35">
+        <span class="hint-sm">Grant needs similarity ≥ <span id="threshold-value">65</span>/100</span>
+      </div>
+
+      <p id="status" class="status info" role="status" aria-live="polite">No profile yet — enroll by typing your passphrase 3 times.</p>
+
+      <div id="enroll-progress" class="progress" aria-label="Enrollment progress">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span id="progress-label">Attempt 0 of 3 saved</span>
+      </div>
+    </section>
+
+    <section class="card capture-card">
+      <label id="capture-label" for="capture">Enroll — type your passphrase (attempt 1 of 3)</label>
+      <input id="capture" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="Start typing here — paste is blocked">
+      <ul class="hygiene">
+        <li>Paste blocked</li>
+        <li>Held-key repeats ignored</li>
+        <li>Backspace removes the last timing</li>
+        <li>Passphrase: at least 4 characters</li>
+      </ul>
+      <div class="actions">
+        <button id="primary-action" class="btn primary" type="button">Save attempt 1 of 3</button>
+        <button id="clear-attempt" class="btn" type="button">Clear attempt</button>
+        <button id="reset-profile" class="btn danger" type="button">Reset profile</button>
+      </div>
+      <p id="live-stats" class="stats">0 characters · 0 intervals</p>
+      <p class="muted">Type left-to-right with the cursor at the end. Press <kbd>Enter</kbd> to save the attempt / verify.</p>
+    </section>
+
+    <section class="card">
+      <div class="bars-head">
+        <h2>Live cadence</h2>
+        <div class="legend">
+          <span class="sw expected"></span> Expected
+          <span class="sw actual"></span> Actual
+        </div>
+      </div>
+      <p id="bars-subtitle" class="muted">No expected profile yet — the blue bars are your live intervals. On attempts 2–3 they are compared with your earlier attempts.</p>
+      <div id="bars" class="bars">
+        <p class="empty">Start typing — one bar pair appears per character transition.</p>
+      </div>
+    </section>
+
+    <section id="result" class="card result hidden" aria-live="polite">
+      <h2 id="result-title"></h2>
+      <p id="result-score" class="score"></p>
+      <p id="result-detail"></p>
+      <div id="result-rows" class="result-rows"></div>
+    </section>
+
+    <section id="profile-summary" class="card hidden">
+      <h2>Stored profile</h2>
+      <p id="profile-meta"></p>
+      <div id="profile-rows" class="profile-rows"></div>
+      <p class="muted">The averaged interval profile is stored only in this browser's localStorage. This is a local demo — the passphrase itself is kept locally too, so do not use a real password here.</p>
+    </section>
+
+    <section class="card how">
+      <h2>How scoring works</h2>
+      <p>Every accepted keypress is timestamped with <code>performance.now()</code>. The gap between successive keypresses is one inter-key interval — that sequence of gaps is your cadence profile.</p>
+      <ul>
+        <li>Enrollment averages the intervals indexed by position across your 3 attempts.</li>
+        <li>Per interval: <code>score = max(0, 100 − (|actual − expected| / expected) × 100)</code>.</li>
+        <li>Similarity is the average of the per-interval scores.</li>
+        <li><strong>Grant</strong> if the typed text matches the enrolled passphrase <em>and</em> similarity ≥ 100 − tolerance.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>CadenceLock Lite · pure vanilla HTML/CSS/JS · no libraries · timing via <code>performance.now()</code> only.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

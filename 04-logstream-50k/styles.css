@@ -1,0 +1,31 @@
+*{box-sizing:border-box}
+body{margin:0;font:14px ui-monospace,Consolas,monospace;background:#0b0f14;color:#dbe7f5}
+header{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:14px 18px;border-bottom:1px solid #263244}
+h1{margin:0;font-size:20px;letter-spacing:.5px}
+.accent{color:#3ddc97}.dim{color:#7d90ad}
+.stats{display:flex;gap:18px;flex-wrap:wrap;color:#9fb4d0}
+.stats b{color:#fff}
+.live{color:#3ddc97;font-weight:700}
+.paused{color:#f5b544;font-weight:700}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 18px;border-bottom:1px solid #263244;background:#0e1622;position:sticky;top:0;z-index:2}
+button{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid #35507a;background:#1c2f4d;color:#fff;cursor:pointer}
+button:hover{background:#24406a}
+button.primary{background:#2563eb;border-color:#2563eb}
+.lvl.active{background:#2563eb;border-color:#2563eb;font-weight:700}
+input[type=search]{background:#0b0f14;color:#fff;border:1px solid #35507a;border-radius:8px;padding:8px 11px;min-width:210px;font:inherit}
+.muted{color:#9fb4d0}.small{font-size:12px}
+#viewport{height:62vh;overflow-y:auto;position:relative;background:#0d141d;border-bottom:1px solid #263244}
+#spacer{position:relative;width:100%}
+#rows{position:absolute;top:0;left:0;right:0}
+.log-row{display:flex;gap:10px;align-items:center;padding:0 10px;height:24px;white-space:nowrap;overflow:hidden;border-bottom:1px solid #16202e}
+.log-row .ts{color:#7d90ad;flex:0 0 92px}
+.log-row .svc{color:#8ea0bd;flex:0 0 110px;overflow:hidden;text-overflow:ellipsis}
+.log-row .msg{flex:1;overflow:hidden;text-overflow:ellipsis}
+.badge{flex:0 0 52px;text-align:center;border-radius:5px;padding:1px 0;font-size:11px;font-weight:700}
+.b-INFO{background:#123a5c;color:#7cc4ff}
+.b-WARN{background:#4a3a10;color:#ffd166}
+.b-ERROR{background:#4a1220;color:#ff9db0}
+.b-DEBUG{background:#243044;color:#a9bedd}
+.log-row.match{background:#3a2d10;outline:1px solid #f5b544}
+.hidden{display:none !important}
+footer{padding:10px 18px}

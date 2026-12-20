@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LogStream 50K — virtualized log inspector</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>LOG<span class="accent">STREAM</span> <span class="dim">50K</span></h1>
+  <div class="stats">
+    <span>Total logs: <b id="statTotal">0</b></span>
+    <span>Filtered: <b id="statFiltered">0</b></span>
+    <span>Active DOM nodes: <b id="statNodes">0</b></span>
+    <span id="streamState" class="live">● LIVE</span>
+  </div>
+</header>
+<div class="toolbar">
+  <button id="pauseBtn" type="button">⏸ Pause stream</button>
+  <div class="levels" id="levelFilters">
+    <button type="button" class="lvl active" data-level="ALL">ALL</button>
+    <button type="button" class="lvl" data-level="INFO">INFO</button>
+    <button type="button" class="lvl" data-level="WARN">WARN</button>
+    <button type="button" class="lvl" data-level="ERROR">ERROR</button>
+    <button type="button" class="lvl" data-level="DEBUG">DEBUG</button>
+  </div>
+  <input id="search" type="search" placeholder="Search keyword…">
+  <button id="prevMatch" type="button">↑ Prev</button>
+  <button id="nextMatch" type="button">Next ↓</button>
+  <span id="matchInfo" class="muted"></span>
+  <button id="jumpLatest" type="button" class="hidden primary">Jump to Latest ↓</button>
+</div>
+<div id="viewport" tabindex="0" aria-label="Log list">
+  <div id="spacer"><div id="rows"></div></div>
+</div>
+<footer class="muted small">Virtualized list — at most 60 log rows exist in the DOM at any moment, however many logs are streamed. Pure vanilla JS.</footer>
+<script src="app.js"></script>
+</body>
+</html>
