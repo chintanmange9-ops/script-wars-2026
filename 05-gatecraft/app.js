@@ -107,7 +107,16 @@
         label.setAttribute("y", c.y + 56);
       }
       if (c.type === "TOGGLE") {
-        var t = el("text", {x: c.x + 44, y: c.y + 52, "text-anchor": "middle", "font-size": "11"});
+        // Dedicated click target: a pill switch (flips on press, never starts a drag).
+        label.setAttribute("y", c.y + 20);
+        var sw = el("rect", {x: c.x + 24, y: c.y + 27, width: 40, height: 16, rx: 8, class: "toggle-switch",
+          fill: c.out ? "#22c55e" : "#7d8aa0", stroke: "#050505", "stroke-width": "1.5"});
+        sw.dataset.comp = c.id;
+        g.appendChild(sw);
+        var knob = el("circle", {cx: c.out ? c.x + 55 : c.x + 33, cy: c.y + 35, r: 6, class: "toggle-knob",
+          fill: "#ffffff", stroke: "#050505", "stroke-width": "1.5", "pointer-events": "none"});
+        g.appendChild(knob);
+        var t = el("text", {x: c.x + 44, y: c.y + 57, "text-anchor": "middle", "font-size": "10"});
         t.textContent = c.out ? "1 · ON" : "0 · OFF"; t.style.fill = c.out ? "#4ade80" : "#9fb4d0";
         g.appendChild(t);
       }
@@ -123,6 +132,13 @@
   }
   var drag = null;
   board.addEventListener("pointerdown", function (ev) {
+    var swEl = ev.target.closest ? ev.target.closest(".toggle-switch") : null;
+    if (swEl) {
+      ev.preventDefault();
+      var tc = compById(swEl.dataset.comp);
+      if (tc) { tc.out = tc.out ? 0 : 1; saveLocal(); render(); }
+      return;
+    }
     var pin = ev.target.closest ? ev.target.closest(".pin") : null;
     if (pin) {
       ev.preventDefault();
@@ -139,6 +155,7 @@
       select({kind: "comp", id: comp.id});
       if (comp.type === "TOGGLE" && !drag) { /* click handled below on pointerup without move */ }
       drag = {id: comp.id, moved: false, start: svgPoint(ev), ox: comp.x, oy: comp.y};
+      try { board.setPointerCapture(ev.pointerId); } catch (e) {}
     } else {
       select(null);
     }
@@ -150,7 +167,7 @@
       var c = compById(drag.id);
       c.x = Math.max(0, Math.min(W - 88, snap(drag.ox + pt.x - drag.start.x)));
       c.y = Math.max(0, Math.min(H - 60, snap(drag.oy + pt.y - drag.start.y)));
-      drag.moved = true;
+      if (Math.hypot(pt.x - drag.start.x, pt.y - drag.start.y) > 6) drag.moved = true;
       render();
     }
   });
@@ -165,7 +182,7 @@
     }
     if (drag && !drag.moved) {
       var c = compById(drag.id);
-      if (c && c.type === "TOGGLE") { c.out = c.out ? 0 : 1; saveLocal(); }
+      if (c && c.type === "TOGGLE") { c.out = c.out ? 0 : 1; saveLocal(); render(); }
     }
     drag = null; saveLocal();
   });

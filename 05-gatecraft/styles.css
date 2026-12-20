@@ -53,6 +53,8 @@ main{padding:20px 22px 26px}
 .comp-body{fill:#16233a;stroke:#5b7aa6;stroke-width:1.5}
 .comp.sel .comp-body{stroke:var(--orange);stroke-width:2.5}
 .comp text{fill:#e8eef7;font-size:13px;font-weight:700;pointer-events:none}
+.toggle-switch{cursor:pointer}
+.toggle-knob{pointer-events:none}
 .pin{cursor:pointer;stroke:#0b0f14;stroke-width:1.5}
 .pin-label{fill:#9fb4d0;font-size:10px;pointer-events:none}
 .wire{fill:none;stroke-width:3;cursor:pointer}
