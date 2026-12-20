@@ -66,4 +66,7 @@ main{padding:20px 22px 26px}
 .muted{color:rgba(5,5,5,.62)}
 #tickCount.muted{color:rgba(5,5,5,.75)}
 .hidden{display:none}
+.hidden-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+@keyframes loadedFlash{0%{outline:5px solid var(--orange)}100%{outline:5px solid transparent}}
+#board.loaded{animation:loadedFlash 1.2s ease-out}
 input[type=range]{accent-color:var(--orange)}

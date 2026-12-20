@@ -260,12 +260,35 @@
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = "gatecraft-circuit.json"; a.click();
     URL.revokeObjectURL(a.href);
+    document.getElementById("status").textContent = "Saved gatecraft-circuit.json ✓ — check your Downloads folder";
   };
+  function readFileText(f) {
+    if (f.text) return f.text();
+    return new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onload = function () { res(String(r.result)); };
+      r.onerror = function () { rej(r.error); };
+      r.readAsText(f);
+    });
+  }
   document.getElementById("loadFile").onchange = function (e) {
-    var f = e.target.files[0]; if (!f) return;
-    f.text().then(function (t) {
-      try { loadData(JSON.parse(t)); document.getElementById("status").textContent = "Loaded ✓"; }
+    var input = e.target;
+    var f = input.files && input.files[0]; if (!f) return;
+    readFileText(f).then(function (t) {
+      try {
+        var d = JSON.parse(t);
+        loadData(d);
+        board.classList.remove("loaded");
+        void board.getBoundingClientRect();   // restart the flash animation
+        board.classList.add("loaded");
+        document.getElementById("status").textContent =
+          "Loaded ✓ " + f.name + " — " + d.comps.length + " components, " + d.wires.length + " wires";
+      }
       catch (err) { document.getElementById("status").textContent = "Load failed: " + err.message; }
+      input.value = "";   // allow re-selecting the same file later (change fires again)
+    }).catch(function (err) {
+      document.getElementById("status").textContent = "Load failed: " + (err && err.message ? err.message : err);
+      input.value = "";
     });
   };
 
