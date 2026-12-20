@@ -6,6 +6,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0f14}
 .accent{color:#3ddc97}
 #hudStatus{margin-top:5px;font-size:13.5px}
 #hudInfo{font-size:12.5px;margin-top:3px}
-#openPeer{margin:8px 0;font:inherit;font-weight:700;padding:7px 12px;border-radius:8px;border:1px solid #3ddc97;background:#123c2a;color:#d9ffef;cursor:pointer}
-#openPeer:hover{background:#1a5740}
+#openPeer,#spawnBtn{margin:8px 6px 8px 0;font:inherit;font-weight:700;padding:7px 12px;border-radius:8px;border:1px solid #3ddc97;background:#123c2a;color:#d9ffef;cursor:pointer}
+#openPeer:hover,#spawnBtn:hover{background:#1a5740}
 .muted{color:#9fb4d0}.small{font-size:12px}

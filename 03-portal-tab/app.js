@@ -95,6 +95,13 @@
   document.getElementById("openPeer").onclick = function () {
     window.open(location.href.split("?")[0], "_blank");
   };
+  // Reset / Spawn Ball: claim ownership here and respawn at centre (brief user story).
+  document.getElementById("spawnBtn").onclick = function () {
+    active = true; everReceived = true; inactiveSince = null; drag = null;
+    ball.x = canvas.width / 2; ball.y = canvas.height / 2;
+    ball.vx = 220; ball.vy = 140;
+    broadcast(); hud();
+  };
 
   // ---- pointer: drag-and-flick (owner window only) ----
   canvas.addEventListener("pointerdown", function (e) {

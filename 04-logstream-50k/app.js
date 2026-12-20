@@ -103,11 +103,15 @@
     this.querySelectorAll(".lvl").forEach(function (x) { x.classList.toggle("active", x === b); });
     state.level = b.dataset.level;
     rebuildFiltered();
+    findMatches();
+    $("#matchInfo").textContent = state.keyword ? state.matches.length + " match(es) — Next ↓ to jump" : "";
     if (state.pinned) vp.scrollTop = vp.scrollHeight;
   });
   $("#search").addEventListener("input", function () {
     state.keyword = this.value.trim().toLowerCase();
     rebuildFiltered();
+    findMatches();
+    $("#matchInfo").textContent = state.keyword ? state.matches.length + " match(es) — Next ↓ to jump" : "";
     if (state.pinned) vp.scrollTop = vp.scrollHeight;
   });
   function findMatches() {
