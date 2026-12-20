@@ -55,7 +55,8 @@
       for (var i = start; i < end; i++) {
         var log = filtered[i];
         var row = document.createElement("div");
-        row.className = "log-row" + (i === state.matchIdx ? " match" : "");
+        var isHit = state.keyword && (log.msg + " " + log.svc).toLowerCase().indexOf(state.keyword) !== -1;
+        row.className = "log-row" + (i === state.matchIdx || isHit ? " match" : "");
         row.style.transform = "translateY(" + i * ROW_H + "px)";
         row.style.position = "absolute"; row.style.left = "0"; row.style.right = "0"; row.style.top = "0";
         var ts = document.createElement("span"); ts.className = "ts";

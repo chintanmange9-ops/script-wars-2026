@@ -84,12 +84,19 @@
         spawnCooldown = 0.25;
       } else if (d.type === "hello" && d.id !== ID) {
         broadcast();
+      } else if (d.type === "bye" && d.id !== ID) {
+        delete peers[d.id];   // peer closed cleanly: drop heartbeat now, edge becomes a wall
       }
     };
     channel.postMessage({type: "hello", id: ID});
   }
   setInterval(broadcast, 400);
   window.addEventListener("resize", resize);
+  // Clean teardown: closing this window ends its heartbeat immediately,
+  // so the peer's portal reverts to a wall without waiting for expiry.
+  window.addEventListener("beforeunload", function () {
+    if (channel) { channel.postMessage({type: "bye", id: ID}); channel.close(); }
+  });
 
   // ---- "Open 2nd window" (must stay inside the click handler for popup blockers) ----
   document.getElementById("openPeer").onclick = function () {

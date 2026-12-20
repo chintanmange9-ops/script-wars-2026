@@ -74,6 +74,7 @@
       var p = el("path", {d: wirePath(w), class: "wire" + (selected && selected.kind === "wire" && selected.id === w.id ? " sel" : ""),
         stroke: outValue(w.from.comp) ? "#3ddc97" : "#5b6b82"});
       p.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); select({kind: "wire", id: w.id}); });
+      p.addEventListener("dblclick", function (ev) { ev.stopPropagation(); state.wires = state.wires.filter(function (x) { return x.id !== w.id; }); selected = null; saveLocal(); render(); });
       wiresG.appendChild(p);
     });
     if (wiring) {
