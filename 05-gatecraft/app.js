@@ -246,14 +246,37 @@
   // ---------- save / load ----------
   function serialize() { return {comps: state.comps, wires: state.wires, seq: state.seq}; }
   function loadData(d) {
+    // Validate everything BEFORE touching state, so a bad file can never
+    // replace (and persist) a working board — the reporter's crash-loop case.
     if (!d || !Array.isArray(d.comps) || !Array.isArray(d.wires)) throw new Error("bad circuit file");
-    state.comps = d.comps; state.wires = d.wires; state.seq = d.seq || 100;
-    state.comps.forEach(function (c) { c.out = c.out || 0; });
+    var seen = {};
+    d.comps.forEach(function (c) {
+      if (!c || typeof c.id !== "string" || seen[c.id] || !DEFS[c.type] ||
+          !isFinite(c.x) || !isFinite(c.y)) throw new Error("bad component in circuit file");
+      seen[c.id] = true;
+      c.x = snap(c.x); c.y = snap(c.y); c.out = c.out ? 1 : 0;
+    });
+    d.wires.forEach(function (w) {
+      var to = w && w.to && d.comps.find(function (c) { return c.id === w.to.comp; });
+      if (!w || !w.from || !seen[w.from.comp] || !to || DEFS[to.type].ins.indexOf(w.to.pin) < 0)
+        throw new Error("bad wire in circuit file");
+    });
+    var maxId = 0;
+    d.comps.concat(d.wires).forEach(function (x) {
+      var m = x && typeof x.id === "string" && x.id.match(/(\d+)$/);
+      if (m) maxId = Math.max(maxId, parseInt(m[1], 10));
+    });
+    state.comps = d.comps; state.wires = d.wires;
+    state.seq = (Number.isSafeInteger(d.seq) && d.seq > maxId) ? d.seq : maxId + 1;
     selected = null; wiring = null; saveLocal(); render();
   }
   function saveLocal() {
-    try { localStorage.setItem("gatecraft-board", JSON.stringify(serialize())); } catch (e) {}
-    document.getElementById("status").textContent = "Auto-saved ✓";
+    try {
+      localStorage.setItem("gatecraft-board", JSON.stringify(serialize()));
+      document.getElementById("status").textContent = "Auto-saved ✓";
+    } catch (e) {
+      document.getElementById("status").textContent = "Auto-save failed: " + e.message;
+    }
   }
   document.getElementById("saveBtn").onclick = function () {
     var blob = new Blob([JSON.stringify(serialize(), null, 2)], {type: "application/json"});
@@ -274,6 +297,11 @@
   document.getElementById("loadFile").onchange = function (e) {
     var input = e.target;
     var f = input.files && input.files[0]; if (!f) return;
+    if (f.size > 2000000) {
+      document.getElementById("status").textContent = "Load failed: file too large (max 2 MB)";
+      input.value = "";
+      return;
+    }
     readFileText(f).then(function (t) {
       try {
         var d = JSON.parse(t);
@@ -282,7 +310,7 @@
         void board.getBoundingClientRect();   // restart the flash animation
         board.classList.add("loaded");
         document.getElementById("status").textContent =
-          "Loaded ✓ " + f.name + " — " + d.comps.length + " components, " + d.wires.length + " wires";
+          "Loaded ✓ " + f.name + " — " + state.comps.length + " components, " + state.wires.length + " wires";
       }
       catch (err) { document.getElementById("status").textContent = "Load failed: " + err.message; }
       input.value = "";   // allow re-selecting the same file later (change fires again)
