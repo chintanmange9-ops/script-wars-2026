@@ -29,6 +29,13 @@
         <span class="hint-sm">Grant needs similarity ≥ <span id="threshold-value">65</span>/100</span>
       </div>
 
+      <div class="slider-row">
+        <label>Rhythm mode</label>
+        <button id="mode-strict" class="tab active" type="button">Strict ms</button>
+        <button id="mode-normalized" class="tab" type="button">Normalized</button>
+        <span class="hint-sm">Normalized compares interval ratios, so overall typing speed cancels out.</span>
+      </div>
+
       <p id="status" class="status info" role="status" aria-live="polite">No profile yet — enroll by typing your passphrase 3 times.</p>
 
       <div id="enroll-progress" class="progress" aria-label="Enrollment progress">
@@ -84,6 +91,11 @@
       <p id="profile-meta"></p>
       <div id="profile-rows" class="profile-rows"></div>
       <p class="muted">The averaged interval profile is stored only in this browser's localStorage. This is a local demo — the passphrase itself is kept locally too, so do not use a real password here.</p>
+    </section>
+
+    <section class="card">
+      <h2>Attempt history</h2>
+      <div id="history-list" class="profile-rows"></div>
     </section>
 
     <section class="card how">

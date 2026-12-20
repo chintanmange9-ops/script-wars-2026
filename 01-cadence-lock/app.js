@@ -3,6 +3,7 @@
 /* CadenceLock Lite — keystroke dynamics with performance.now() only. */
 
 var STORAGE_KEY = 'cadenceLockLite.profile.v1';
+var HISTORY_KEY = 'cadenceLockLite.history.v1';
 var ENROLL_ATTEMPTS = 3;
 var MIN_LENGTH = 4;
 
@@ -41,6 +42,7 @@ var chars = [];          /* accepted characters, in order */
 var timestamps = [];     /* performance.now() per accepted character */
 var intervals = [];      /* gap before each character after the first */
 var tolerance = Number(els.tolerance.value);
+var rhythmMode = 'strict'; /* 'strict' (absolute ms) | 'normalized' (ratios to mean interval) */
 
 if (profile) mode = 'verify';
 
@@ -377,6 +379,51 @@ function saveEnrollAttempt() {
   setStatus('Enrollment complete — averaged profile saved to localStorage. Now verify by retyping the passphrase.', 'success');
 }
 
+/* ---- attempt history (optional brief story: last 5 verify attempts) ---- */
+function loadHistory() {
+  try {
+    var h = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    return Array.isArray(h) ? h.slice(0, 5) : [];
+  } catch (e) { return []; }
+}
+function recordHistory(score, granted) {
+  try {
+    var h = loadHistory();
+    h.unshift({ t: Date.now(), score: score == null ? null : Math.round(score * 10) / 10, granted: !!granted, mode: rhythmMode });
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 5)));
+  } catch (e) { /* storage unavailable: history is best-effort */ }
+  renderHistory();
+}
+function renderHistory() {
+  var box = document.getElementById('history-list');
+  if (!box) return;
+  box.textContent = '';
+  var h = loadHistory();
+  if (!h.length) {
+    var p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = 'No verify attempts yet — enroll, then try to beat your own rhythm.';
+    box.appendChild(p);
+    return;
+  }
+  h.forEach(function (x) {
+    var row = document.createElement('div');
+    row.className = 'result-row';
+    row.textContent = new Date(x.t).toLocaleTimeString() + ' — ' + (x.granted ? 'Granted ✓' : 'Denied') +
+      ' · ' + (x.score == null ? 'not scored' : 'similarity ' + x.score + '/100') + ' · ' + (x.mode || 'strict');
+    box.appendChild(row);
+  });
+}
+function setRhythmMode(m) {
+  rhythmMode = m;
+  document.getElementById('mode-strict').classList.toggle('active', m === 'strict');
+  document.getElementById('mode-normalized').classList.toggle('active', m === 'normalized');
+  setStatus(m === 'normalized'
+    ? 'Normalized rhythm mode: overall typing speed cancels out — relative gaps are compared.'
+    : 'Strict millisecond mode: absolute gaps are compared.', 'info');
+  renderLive();
+}
+
 function verifyAttempt() {
   if (!profile) {
     setStatus('No enrolled profile yet — enroll first (3 attempts).', 'warn');
@@ -388,19 +435,26 @@ function verifyAttempt() {
   if (text !== profile.passphrase) {
     showResult(false, 'Access denied', 'Similarity — / 100',
       'The typed text does not match the enrolled passphrase, so cadence was not scored.', null);
+    recordHistory(null, false);
     setStatus('Verification denied — passphrase text mismatch.', 'error');
     return;
   }
   if (intervals.length !== profile.avgIntervals.length || chars.join('') !== text) {
     showResult(false, 'Access denied', 'Similarity — / 100',
       'Typing was incomplete or out of order. Clear the attempt and retype the whole passphrase.', null);
+    recordHistory(null, false);
     setStatus('Verification denied — incomplete typing. Clear and retype.', 'error');
     return;
   }
 
+  var meanExp = profile.avgIntervals.reduce(function (a, b) { return a + b; }, 0) / profile.avgIntervals.length;
+  var meanAct = intervals.reduce(function (a, b) { return a + b; }, 0) / intervals.length;
+  var normalized = rhythmMode === 'normalized';
   var details = profile.avgIntervals.map(function (exp, i) {
     var act = intervals[i];
-    var relPct = Math.abs(act - exp) / Math.max(exp, 1) * 100;
+    var eN = normalized ? exp / meanExp : exp;
+    var aN = normalized ? act / meanAct : act;
+    var relPct = Math.abs(aN - eN) / Math.max(eN, normalized ? 0.0001 : 1) * 100;
     return {
       index: i,
       expected: exp,
@@ -412,6 +466,7 @@ function verifyAttempt() {
   var similarity = details.reduce(function (a, d) { return a + d.score; }, 0) / details.length;
   var withinCount = details.filter(function (d) { return d.within; }).length;
   var granted = similarity >= threshold;
+  recordHistory(similarity, granted);
 
   showResult(
     granted,
@@ -452,11 +507,16 @@ els.resetProfile.addEventListener('click', function () {
   profile = null;
   enrollAttempts = [];
   try { localStorage.removeItem(STORAGE_KEY); } catch (err) { /* ignore */ }
+  try { localStorage.removeItem(HISTORY_KEY); } catch (err) { /* ignore */ }
+  renderHistory();
   hideResult();
   mode = 'enroll';
   clearAttempt();
   setStatus('Stored profile removed. Enroll again with 3 attempts.', 'info');
 });
+
+document.getElementById('mode-strict').addEventListener('click', function () { setRhythmMode('strict'); });
+document.getElementById('mode-normalized').addEventListener('click', function () { setRhythmMode('normalized'); });
 
 els.tolerance.addEventListener('input', function () {
   tolerance = Number(els.tolerance.value);
@@ -469,6 +529,7 @@ els.tolerance.addEventListener('input', function () {
 els.toleranceValue.textContent = '±' + tolerance + '%';
 els.thresholdValue.textContent = String(100 - tolerance);
 renderAll();
+renderHistory();
 setStatus(
   profile
     ? 'Enrolled profile found in localStorage — switch to Enroll to replace it, or verify now.'

@@ -13,6 +13,8 @@ var undoBtn = document.getElementById('undoBtn');
 var redoBtn = document.getElementById('redoBtn');
 var clearBtn = document.getElementById('clearBtn');
 var replayBtn = document.getElementById('replayBtn');
+var exportBtn = document.getElementById('exportBtn');
+var videoBtn = document.getElementById('videoBtn');
 var speedSelect = document.getElementById('speedSelect');
 var swatchButtons = Array.prototype.slice.call(document.querySelectorAll('.swatch'));
 
@@ -107,6 +109,8 @@ function refreshControls() {
   undoBtn.disabled = playing || undoStack.length === 0;
   redoBtn.disabled = playing || redoStack.length === 0;
   clearBtn.disabled = playing || !cells.some(Boolean);
+  exportBtn.disabled = playing || !cells.some(Boolean);
+  videoBtn.disabled = playing || undoStack.length === 0;
   grid.classList.toggle('is-playing', playing);
 }
 
@@ -293,6 +297,72 @@ eraserBtn.addEventListener('click', function () {
 
 undoBtn.addEventListener('click', undo);
 redoBtn.addEventListener('click', redo);
+// Optional (brief USER_STORIES): Export PNG — rasterise the DOM grid on demand.
+function exportPNG() {
+  if (isPlaying) return;
+  var scale = 32;
+  var cv = document.createElement('canvas');
+  cv.width = SIZE * scale; cv.height = SIZE * scale;
+  var cx = cv.getContext('2d');
+  cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height);
+  for (var i = 0; i < CELL_COUNT; i++) {
+    if (!cells[i]) continue;
+    cx.fillStyle = cells[i];
+    cx.fillRect((i % SIZE) * scale, Math.floor(i / SIZE) * scale, scale, scale);
+  }
+  function save(url) { var a = document.createElement('a'); a.href = url; a.download = 'pixelreplay.png'; a.click(); }
+  if (cv.toBlob) cv.toBlob(function (b) { save(URL.createObjectURL(b)); }, 'image/png');
+  else save(cv.toDataURL('image/png'));
+  setStatus('Exported pixelreplay.png ✓');
+}
+exportBtn.addEventListener('click', exportPNG);
+// Export Replay Video: captureStream + MediaRecorder record the time-lapse
+// sequence itself (strokes appearing in order) — the motion PNG cannot keep.
+function exportReplayVideo() {
+  if (isPlaying || !undoStack.length) return;
+  var scale = 32;
+  var cv = document.createElement('canvas');
+  cv.width = SIZE * scale; cv.height = SIZE * scale;
+  var cx = cv.getContext('2d');
+  cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height);
+  var mime = ['video/webm;codecs=vp9', 'video/webm', 'video/mp4'].find(function (m) {
+    return window.MediaRecorder && MediaRecorder.isTypeSupported(m);
+  });
+  if (!mime || !cv.captureStream) {
+    setStatus('Video export is not supported in this browser — use Export PNG instead.');
+    return;
+  }
+  var stream = cv.captureStream(30);
+  var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4000000 });
+  var chunks = [];
+  rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+  rec.onstop = function () {
+    var ext = mime.indexOf('mp4') !== -1 ? 'mp4' : 'webm';
+    var url = URL.createObjectURL(new Blob(chunks, { type: mime }));
+    var a = document.createElement('a'); a.href = url; a.download = 'pixelreplay-replay.' + ext; a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    setStatus('Exported pixelreplay-replay.' + ext + ' ✓ (' + undoStack.length + ' strokes)');
+  };
+  var actions = undoStack.slice();
+  var speed = Number(speedSelect.value) || 1;
+  var delay = BASE_REPLAY_DELAY_MS / speed;
+  setStatus('Recording replay video at ' + speed + 'x…');
+  rec.start(200);
+  var i = 0;
+  (function nextStroke() {
+    if (i < actions.length) {
+      actions[i].changes.forEach(function (ch) {
+        cx.fillStyle = ch.after || '#ffffff';
+        cx.fillRect((ch.index % SIZE) * scale, Math.floor(ch.index / SIZE) * scale, scale, scale);
+      });
+      i++;
+      setTimeout(nextStroke, delay);
+    } else {
+      setTimeout(function () { rec.stop(); }, 450);
+    }
+  })();
+}
+videoBtn.addEventListener('click', exportReplayVideo);
 clearBtn.addEventListener('click', clearBoard);
 replayBtn.addEventListener('click', replay);
 

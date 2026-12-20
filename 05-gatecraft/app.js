@@ -10,6 +10,7 @@
     NOT:    {ins: ["A"], label: "NOT"},
     XOR:    {ins: ["A", "B"], label: "XOR"},
     TOGGLE: {ins: [], label: "INPUT"},
+    CLOCK: {ins: [], label: "CLOCK"},
     LED:    {ins: ["in"], label: "LED"}
   };
   var state = {comps: [], wires: [], seq: 1, tick: 0, playing: false, speed: 8, timer: null};
@@ -50,6 +51,7 @@
         case "NOT": next[c.id] = a ^ 1; break;
         case "XOR": next[c.id] = a ^ b; break;
         case "TOGGLE": next[c.id] = c.out; break;
+        case "CLOCK": next[c.id] = (state.tick % 4) < 2 ? 1 : 0; break;   // 4-tick square wave: 2 HIGH, 2 LOW
         case "LED": next[c.id] = a; break;
       }
     });
@@ -106,6 +108,11 @@
         if (c.out) { lamp.style.filter = "drop-shadow(0 0 10px #4ade80)"; }
         g.appendChild(lamp);
         label.setAttribute("y", c.y + 56);
+      }
+      if (c.type === "CLOCK") {
+        var ct = el("text", {x: c.x + 44, y: c.y + 52, "text-anchor": "middle", "font-size": "11"});
+        ct.textContent = c.out ? "1 · HI" : "0 · LO"; ct.style.fill = c.out ? "#4ade80" : "#9fb4d0";
+        g.appendChild(ct);
       }
       if (c.type === "TOGGLE") {
         // Dedicated click target: a pill switch (flips on press, never starts a drag).

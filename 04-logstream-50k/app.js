@@ -21,14 +21,32 @@
 
   // ---- data: 50,000 initial logs (generated in slices to avoid jank) ----
   var all = [], filtered = [];
-  var state = {paused: false, pinned: true, level: "ALL", keyword: "", matchIdx: -1, matches: []};
+  var state = {paused: false, pinned: true, level: "ALL", keyword: "", matchIdx: -1, matches: [], regex: false, re: null, reErr: false};
   var vp = document.getElementById("viewport");
   var spacer = document.getElementById("spacer");
   var rowsEl = document.getElementById("rows");
 
+  // Optional (brief USER_STORIES): regex mode with invalid-pattern handling.
+  // The pattern is compiled once per search change and cached in state.re.
+  function compileRegex() {
+    state.reErr = false;
+    if (!state.regex || !state.keyword) { state.re = null; return; }
+    try { state.re = new RegExp(state.keyword, "i"); }
+    catch (e) { state.re = null; state.reErr = true; }
+  }
+  function textHit(log) {
+    if (!state.keyword) return false;
+    if (state.regex) return state.re ? state.re.test(log.msg + " " + log.svc) : false;
+    return (log.msg + " " + log.svc).toLowerCase().indexOf(state.keyword) !== -1;
+  }
+  function updateMatchInfo() {
+    if (!state.keyword) { $("#matchInfo").textContent = ""; return; }
+    if (state.regex && state.reErr) { $("#matchInfo").textContent = "Invalid regex pattern"; return; }
+    $("#matchInfo").textContent = state.matches.length + " match(es) — Next ↓ to jump";
+  }
   function matches(log) {
     if (state.level !== "ALL" && log.level !== state.level) return false;
-    if (state.keyword && (log.msg + " " + log.svc).toLowerCase().indexOf(state.keyword) === -1) return false;
+    if (state.keyword && !textHit(log)) return false;
     return true;
   }
   function rebuildFiltered() {
@@ -55,7 +73,7 @@
       for (var i = start; i < end; i++) {
         var log = filtered[i];
         var row = document.createElement("div");
-        var isHit = state.keyword && (log.msg + " " + log.svc).toLowerCase().indexOf(state.keyword) !== -1;
+        var isHit = textHit(log);
         row.className = "log-row" + (i === state.matchIdx || isHit ? " match" : "");
         row.style.transform = "translateY(" + i * ROW_H + "px)";
         row.style.position = "absolute"; row.style.left = "0"; row.style.right = "0"; row.style.top = "0";
@@ -105,21 +123,32 @@
     state.level = b.dataset.level;
     rebuildFiltered();
     findMatches();
-    $("#matchInfo").textContent = state.keyword ? state.matches.length + " match(es) — Next ↓ to jump" : "";
+    updateMatchInfo();
     if (state.pinned) vp.scrollTop = vp.scrollHeight;
   });
   $("#search").addEventListener("input", function () {
     state.keyword = this.value.trim().toLowerCase();
+    compileRegex();
     rebuildFiltered();
     findMatches();
-    $("#matchInfo").textContent = state.keyword ? state.matches.length + " match(es) — Next ↓ to jump" : "";
+    updateMatchInfo();
     if (state.pinned) vp.scrollTop = vp.scrollHeight;
   });
+  $("#regexBtn").onclick = function () {
+    state.regex = !state.regex;
+    this.classList.toggle("active", state.regex);
+    this.setAttribute("aria-pressed", String(state.regex));
+    compileRegex();
+    rebuildFiltered();
+    findMatches();
+    updateMatchInfo();
+    if (state.pinned) vp.scrollTop = vp.scrollHeight;
+  };
   function findMatches() {
     state.matches = [];
     if (!state.keyword) return;
     for (var i = 0; i < filtered.length; i++) {
-      if ((filtered[i].msg + " " + filtered[i].svc).toLowerCase().indexOf(state.keyword) !== -1) state.matches.push(i);
+      if (textHit(filtered[i])) state.matches.push(i);
     }
   }
   function jump(dir) {

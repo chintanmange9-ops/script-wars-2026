@@ -81,6 +81,8 @@ controls are disabled and grid input is locked during playback, and the handlers
 the playing flag — so Clear (and any other edit) cannot occur mid-replay, and the queue cannot be
 mutated under the player. When playback finishes, controls re-enable with the final board intact.
 
+**Optional stories also implemented (all tasks):** CadenceLock — Normalized Rhythm Mode toggle (interval ratios vs strict ms) + last-5 Attempt History in `localStorage`. PixelReplay — Export PNG **and Export Replay Video** (`canvas.captureStream` + `MediaRecorder`, records the stroke sequence to `.webm` — the motion the PNG can't keep). PortalTab — vertical (top/bottom) handoffs for stacked windows, plus clean `beforeunload` teardown. LogStream — `.* Regex` search mode with compiled-pattern caching and invalid-pattern handling. GateCraft — Clock Pulse component (4-tick square wave) alongside the presets.
+
 ## Task #01 CadenceLock — README questions (from the official brief)
 
 ![CadenceLock — enroll/verify screen](screenshots/cadence-lock.png)

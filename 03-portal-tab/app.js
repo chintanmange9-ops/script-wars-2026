@@ -31,6 +31,7 @@
     broadcast();
   }
   function chromeTop() { return Math.max(0, window.outerHeight - window.innerHeight); }
+  function chromeLeft() { return Math.max(0, window.outerWidth - window.innerWidth); }
   function bounds() {
     return {id: ID, born: BORN, active: active, x: window.screenX, y: window.screenY, w: window.outerWidth, h: window.outerHeight, ts: Date.now()};
   }
@@ -45,16 +46,17 @@
     var list = peerList();
     if (force) {
       var f = list.find(function () { return true; });
-      if (f && ((force === "right") === (side === "right"))) return f;
-      return null;
+      return (f && force === side) ? f : null;
     }
     var me = bounds();
     for (var i = 0; i < list.length; i++) {
       var p = list[i].b;
-      var overlap = Math.min(me.y + me.h, p.y + p.h) - Math.max(me.y, p.y);
-      if (overlap < 60) continue;
-      if (side === "right" && Math.abs(p.x - (me.x + me.w)) < 90) return list[i];
-      if (side === "left" && Math.abs((p.x + p.w) - me.x) < 90) return list[i];
+      var vOverlap = Math.min(me.y + me.h, p.y + p.h) - Math.max(me.y, p.y);
+      var hOverlap = Math.min(me.x + me.w, p.x + p.w) - Math.max(me.x, p.x);
+      if (side === "right" && vOverlap >= 60 && Math.abs(p.x - (me.x + me.w)) < 90) return list[i];
+      if (side === "left" && vOverlap >= 60 && Math.abs((p.x + p.w) - me.x) < 90) return list[i];
+      if (side === "bottom" && hOverlap >= 60 && Math.abs(p.y - (me.y + me.h)) < 90) return list[i];
+      if (side === "top" && hOverlap >= 60 && Math.abs((p.y + p.h) - me.y) < 90) return list[i];
     }
     return null;
   }
@@ -78,8 +80,15 @@
       } else if (d.type === "transfer" && d.to === ID) {
         // enter from the opposite edge, preserving vertical position + velocity
         active = true; everReceived = true; inactiveSince = null;
-        ball.x = d.ball.fromRight ? canvas.width - R - 2 : R + 2;
-        ball.y = Math.min(Math.max(d.ball.y - chromeTop(), R), canvas.height - R);
+        if (d.ball.through === "top" || d.ball.through === "bottom") {
+          // Vertical handoff: x was sent in receiver outer-window coords; enter
+          // from the bottom edge (through "top") or the top edge ("bottom").
+          ball.x = Math.min(Math.max(d.ball.x - chromeLeft(), R), canvas.width - R);
+          ball.y = d.ball.through === "top" ? canvas.height - R - 2 : R + 2;
+        } else {
+          ball.x = d.ball.fromRight ? canvas.width - R - 2 : R + 2;
+          ball.y = Math.min(Math.max(d.ball.y - chromeTop(), R), canvas.height - R);
+        }
         ball.vx = d.ball.vx; ball.vy = d.ball.vy;
         spawnCooldown = 0.25;
       } else if (d.type === "hello" && d.id !== ID) {
@@ -146,6 +155,7 @@
     var dt = Math.min((now - last) / 1000, 0.05); last = now;
     if (spawnCooldown > 0) spawnCooldown -= dt;
     var rightN = neighbour("right"), leftN = neighbour("left");
+    var topN = neighbour("top"), botN = neighbour("bottom");
 
     // Reclaim: owner window closed (no heartbeat claims the ball any more) ->
     // the eldest surviving window respawns it, so the demo never stays empty.
@@ -163,9 +173,19 @@
     if (active && !drag && spawnCooldown <= 0) {
       ball.x += ball.vx * dt;
       ball.y += ball.vy * dt;
-      // top/bottom walls always solid
-      if (ball.y < R) { ball.y = R; ball.vy = Math.abs(ball.vy); }
-      if (ball.y > canvas.height - R) { ball.y = canvas.height - R; ball.vy = -Math.abs(ball.vy); }
+      // top/bottom edges: portal handoff when a stacked peer is there, else solid wall
+      if (ball.y < R) {
+        if (topN) {
+          channel && channel.postMessage({type: "transfer", to: topN.id, ball: {x: ball.x + chromeLeft() - topN.b.x, vx: ball.vx, vy: ball.vy, through: "top"}});
+          loseBall();
+        } else { ball.y = R; ball.vy = Math.abs(ball.vy); }
+      }
+      if (active && ball.y > canvas.height - R) {
+        if (botN) {
+          channel && channel.postMessage({type: "transfer", to: botN.id, ball: {x: ball.x + chromeLeft() - botN.b.x, vx: ball.vx, vy: ball.vy, through: "bottom"}});
+          loseBall();
+        } else { ball.y = canvas.height - R; ball.vy = -Math.abs(ball.vy); }
+      }
       // right edge
       if (ball.x > canvas.width - R) {
         if (rightN) {
@@ -184,10 +204,10 @@
         } else { ball.x = R; ball.vx = Math.abs(ball.vx); }
       }
     }
-    draw(rightN, leftN);
+    draw(rightN, leftN, topN, botN);
     requestAnimationFrame(frame);
   }
-  function draw(rightN, leftN) {
+  function draw(rightN, leftN, topN, botN) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "#0b0f14"; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.strokeStyle = "#1b2940"; ctx.lineWidth = 1;
@@ -195,6 +215,8 @@
     for (var gy = 0; gy <= canvas.height; gy += 48) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke(); }
     if (rightN) portalEdge(canvas.width - 5, true);
     if (leftN) portalEdge(0, false);
+    if (topN) portalEdgeH(true);
+    if (botN) portalEdgeH(false);
     if (active) {
       ctx.beginPath(); ctx.arc(ball.x, ball.y, R, 0, Math.PI * 2);
       ctx.fillStyle = "#3ddc97"; ctx.fill();
@@ -207,6 +229,16 @@
       ctx.fillText("◎  The ball is in the other window", canvas.width / 2, canvas.height / 2);
       ctx.textAlign = "left";
     }
+  }
+  function portalEdgeH(isTop) {
+    var y = isTop ? 0 : canvas.height - 26;
+    var g = ctx.createLinearGradient(0, isTop ? y : y + 26, 0, isTop ? y + 26 : y);
+    g.addColorStop(0, "rgba(61,220,151,0)"); g.addColorStop(1, "rgba(61,220,151,.85)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, y, canvas.width, 26);
+    ctx.fillStyle = "#3ddc97";
+    ctx.font = "600 13px system-ui";
+    ctx.fillText(isTop ? "↑ PORTAL" : "PORTAL ↓", 12, isTop ? 40 : canvas.height - 32);
   }
   function portalEdge(x, isRight) {
     var g = ctx.createLinearGradient(isRight ? x - 26 : x, 0, isRight ? x : x + 26, 0);
@@ -221,8 +253,9 @@
   function hud() {
     var list = peerList();
     var r = neighbour("right"), l = neighbour("left");
+    var t = neighbour("top"), b = neighbour("bottom");
     document.getElementById("hudStatus").textContent = list.length
-      ? `● Connected: ${list.length} peer window(s) — right portal ${r ? "OPEN" : "wall"} · left portal ${l ? "OPEN" : "wall"}`
+      ? `● Connected: ${list.length} peer window(s) — right ${r ? "OPEN" : "wall"} · left ${l ? "OPEN" : "wall"} · top ${t ? "OPEN" : "wall"} · bottom ${b ? "OPEN" : "wall"}`
       : "● Waiting for second window — click “Open 2nd window” below";
     document.getElementById("hudInfo").textContent =
       `id ${ID} · screen (${window.screenX},${window.screenY}) ${window.outerWidth}×${window.outerHeight}` +
