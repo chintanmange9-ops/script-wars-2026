@@ -3,59 +3,260 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Script Wars 2026 — Chintan Mange</title>
+<title>Script Wars 2026 — Five Missions. One Repo.</title>
+<meta name="description" content="Five pure-vanilla HTML/CSS/JavaScript builds for Script Wars 2026 by Chintan Mange. No libraries. Ship real software.">
 <style>
+  :root{
+    --paper:#F5EED8; --ink:#050505; --orange:#FF4B18; --yellow:#FFC247; --blue:#087FE5; --white:#FFF9ED;
+    --anton:"Anton","Arial Narrow",Impact,sans-serif;
+    --black:"Archivo","Arial Black",Arial,sans-serif;
+    --mono:"Space Mono",Consolas,"Courier New",monospace;
+    --serif:Georgia,"Times New Roman",serif;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0b0f14;color:#e8eef7}
-  header{padding:34px 22px 10px;max-width:1000px;margin:0 auto}
-  h1{margin:0 0 6px;font-size:30px;letter-spacing:.5px}
-  .accent{color:#3ddc97}
-  .sub{color:#9fb4d0;margin:0}
-  main{max-width:1000px;margin:0 auto;padding:22px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-  .card{background:#101a29;border:1px solid #263244;border-radius:14px;padding:20px}
-  .card h2{margin:0 0 4px;font-size:19px}
-  .pts{color:#3ddc97;font-weight:700;font-size:13px}
-  .card p{color:#b7c8de;margin:10px 0 16px;line-height:1.5}
-  .card a{display:inline-block;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;padding:9px 16px;border-radius:9px}
-  .card a:hover{background:#1d4ed8}
-  footer{max-width:1000px;margin:0 auto;padding:6px 22px 34px;color:#7d90ad;font-size:13px}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--serif);overflow-x:hidden;
+    background-image:radial-gradient(rgba(5,5,5,.14) 1.2px, transparent 1.3px);
+    background-size:14px 14px;
+  }
+  ::selection{background:var(--orange);color:#fff}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px 18px;background:var(--paper);border-bottom:2px solid var(--ink);
+  }
+  .badge{
+    font-family:var(--anton);font-size:22px;letter-spacing:.04em;line-height:1;text-decoration:none;
+    background:var(--yellow);border:2px solid var(--ink);padding:7px 12px 5px;
+    box-shadow:3px 3px 0 var(--ink);transition:transform .15s, box-shadow .15s;
+  }
+  .badge:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  .badge:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .nav{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+  .nav a{text-decoration:none}
+  .nav .plain:hover{color:var(--orange)}
+  .nav .key{opacity:.45;font-weight:400;margin-right:2px}
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;text-decoration:none;
+    font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+    border:2px solid var(--ink);padding:9px 15px;background:#fff;color:var(--ink);
+    box-shadow:3px 3px 0 var(--ink);transition:transform .15s, box-shadow .15s, background .15s;
+  }
+  .btn:hover{transform:translate(-1px,-2px);box-shadow:5px 5px 0 var(--ink)}
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .btn-yellow{background:var(--yellow)}
+  .btn-orange{background:var(--orange);color:#fff}
+  @media (max-width:640px){ .nav .plain,.nav .key{display:none} }
+
+  /* ---------- hero ---------- */
+  .hero{max-width:1080px;margin:0 auto;padding:64px 22px 54px;text-align:center}
+  .kicker{
+    display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.22em;margin:0 0 22px;
+  }
+  .kicker::before{content:"";width:10px;height:10px;background:var(--orange);flex:none}
+  h1{
+    margin:0;font-family:var(--anton);font-weight:400;text-transform:uppercase;line-height:.95;
+    font-size:clamp(52px,11vw,124px);letter-spacing:.01em;
+  }
+  h1 .hl{
+    background:var(--yellow);border:3px solid var(--ink);padding:0 .12em;display:inline-block;
+    box-shadow:6px 6px 0 var(--ink);transform:rotate(-1deg);
+  }
+  h1 .org{color:var(--orange)}
+  .hero p.lede{max-width:640px;margin:26px auto 34px;font-size:19px;line-height:1.55;color:rgba(5,5,5,.82)}
+  .hero-cta{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+  .hero-cta .btn{font-size:13px;padding:13px 22px}
+  .stats{
+    display:grid;grid-template-columns:repeat(3,1fr);max-width:760px;margin:48px auto 0;
+    border:2px solid var(--ink);background:var(--white);box-shadow:6px 6px 0 var(--ink);
+  }
+  .stat{padding:16px 10px 13px}
+  .stat + .stat{border-left:2px solid var(--ink)}
+  .stat b{display:block;font-family:var(--anton);font-weight:400;font-size:clamp(24px,4vw,38px);line-height:1}
+  .stat span{font-family:var(--mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:rgba(5,5,5,.65)}
+  @media (max-width:520px){ .stats{grid-template-columns:1fr} .stat + .stat{border-left:none;border-top:2px solid var(--ink)} }
+
+  /* ---------- marquee ticker ---------- */
+  .ticker{background:var(--ink);color:var(--paper);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);overflow:hidden;padding:11px 0}
+  .ticker-track{display:flex;width:max-content;animation:tick 26s linear infinite}
+  .ticker-track span{
+    font-family:var(--mono);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;
+    padding:0 22px;white-space:nowrap;
+  }
+  .ticker-track span::after{content:"✦";color:var(--orange);margin-left:44px}
+  @keyframes tick{to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){ .ticker-track{animation:none} html{scroll-behavior:auto} }
+
+  /* ---------- pixel-step divider ---------- */
+  .steps{display:block;width:100%;height:30px}
+
+  /* ---------- missions index ---------- */
+  .missions{background:var(--white);padding:52px 22px 64px}
+  .wrap{max-width:1080px;margin:0 auto}
+  .sec-label{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.22em;color:var(--orange);margin:0 0 10px}
+  .sec-label::before{content:"";width:10px;height:10px;background:var(--orange)}
+  h2{font-family:var(--anton);font-weight:400;text-transform:uppercase;font-size:clamp(38px,7vw,72px);line-height:1;margin:0 0 8px}
+  .sec-sub{font-size:17px;color:rgba(5,5,5,.75);max-width:620px;margin:0 0 30px;line-height:1.5}
+  .index{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+  .index a{
+    display:grid;grid-template-columns:3.2rem 1fr auto auto;align-items:center;gap:14px;
+    padding:18px 10px;border-bottom:2px solid var(--ink);text-decoration:none;
+    transition:background .15s,color .15s;
+  }
+  .index a:hover,.index a:focus-visible{background:var(--ink);color:var(--paper)}
+  .index .num{font-family:var(--mono);font-size:12px;font-weight:700}
+  .index .name{display:block;font-family:var(--black);font-weight:900;text-transform:uppercase;font-size:clamp(19px,3.4vw,27px);letter-spacing:-.01em;line-height:1.12}
+  .index .desc{display:block;font-family:var(--serif);font-size:15px;opacity:.75;margin-top:3px;max-width:640px}
+  .index .pts{
+    font-family:var(--mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+    background:var(--yellow);color:var(--ink);border:2px solid var(--ink);padding:4px 9px;white-space:nowrap;
+  }
+  .index a:hover .pts{background:var(--orange);color:#fff}
+  .index .arrow{font-family:var(--mono);font-size:20px;font-weight:700;transition:transform .15s}
+  .index a:hover .arrow{transform:translateX(6px);color:var(--orange)}
+  @media (max-width:640px){ .index a{grid-template-columns:2.2rem 1fr auto} .index .pts{display:none} }
+
+  /* ---------- footer ---------- */
+  footer{background:var(--ink);color:var(--paper);border-top:2px solid var(--paper);font-family:var(--mono)}
+  .foot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2px;background:var(--paper);border-bottom:2px solid var(--paper)}
+  .foot-cell{background:var(--ink);padding:30px 24px 34px}
+  .foot-label{display:flex;align-items:center;gap:9px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.2em;color:var(--orange);margin:0 0 18px}
+  .foot-label::before{content:"";width:9px;height:9px;background:var(--orange)}
+  .foot-title{font-family:var(--mono);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px}
+  .foot-title .org{color:var(--orange)}
+  .foot-cell p{font-family:var(--serif);font-size:15px;line-height:1.55;color:rgba(245,238,216,.78);margin:0 0 12px}
+  .foot-links{list-style:none;margin:0;padding:0;font-size:13px}
+  .foot-links li{margin:7px 0}
+  .foot-links a{text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px;text-underline-offset:4px;transition:text-decoration-color .2s,color .2s}
+  .foot-links a:hover{color:var(--paper);text-decoration-color:var(--orange)}
+  .foot-links .n{opacity:.4}
+  .coords{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--orange);margin-top:18px}
+  .coords-sub{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:rgba(245,238,216,.75);margin-top:4px}
+  .foot-base{padding:16px 24px;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:rgba(245,238,216,.55);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<header>
-  <h1>SCRIPT<span class="accent">WARS</span> 2026</h1>
-  <p class="sub">Five pure-vanilla HTML/CSS/JavaScript builds by Chintan Mange — no libraries, no frameworks. Pick a mission:</p>
+
+<header class="topbar">
+  <a class="badge" href="./" aria-label="Script Wars 2026 home">SW<span style="color:var(--orange)">26</span></a>
+  <nav class="nav" aria-label="Primary">
+    <a class="plain" href="#missions"><span class="key">[M]</span>Missions</a>
+    <a class="plain" href="https://github.com/chintanmange9-ops/script-wars-2026"><span class="key">[R]</span>Repo ↗</a>
+    <a class="btn btn-yellow" href="#missions">Play all 5 <span aria-hidden="true">↗</span></a>
+  </nav>
 </header>
-<main>
-  <div class="grid">
-    <section class="card">
-      <h2>CadenceLock (Lite)</h2><span class="pts">TASK #01 · 100 PTS</span>
-      <p>Keystroke-dynamics authenticator: enroll your typing rhythm 3 times, then log in with the same passphrase <em>and</em> the same rhythm. Live cadence bars compare expected vs actual timing.</p>
-      <a href="01-cadence-lock/">Open CadenceLock →</a>
-    </section>
-    <section class="card">
-      <h2>PixelReplay</h2><span class="pts">TASK #02 · 100 PTS</span>
-      <p>16×16 pixel-art studio with click-and-drag painting, stroke-grouped Undo/Redo, and a time-lapse Replay that redraws your art stroke by stroke.</p>
-      <a href="02-pixel-replay/">Open PixelReplay →</a>
-    </section>
-    <section class="card">
-      <h2>PortalTab (2-Window)</h2><span class="pts">TASK #03</span>
-      <p>One ball, two browser windows: place them side by side and flick the ball through the glowing shared edge — synced live with BroadcastChannel.</p>
-      <a href="03-portal-tab/">Open PortalTab →</a>
-    </section>
-    <section class="card">
-      <h2>LogStream 50K (Lite)</h2><span class="pts">TASK #04</span>
-      <p>A virtualized log inspector streaming 50,000+ logs while keeping at most ~60 rows in the DOM. Pause, filter by level, search, and jump between matches.</p>
-      <a href="04-logstream-50k/">Open LogStream →</a>
-    </section>
-    <section class="card">
-      <h2>GateCraft (Lite)</h2><span class="pts">TASK #05 · 400 PTS</span>
-      <p>Drag-and-drop digital logic simulator: wire AND/OR/NOT/XOR gates, toggles and LEDs, then run Half Adder and SR-Latch presets on a tick engine.</p>
-      <a href="05-gatecraft/">Open GateCraft →</a>
-    </section>
+
+<section class="hero">
+  <p class="kicker">✦ Script Wars 2026 · 24 Hours · Pure Vanilla ✦</p>
+  <h1>Five missions.<br><span class="hl">One</span> <span class="org">repo.</span></h1>
+  <p class="lede">No frameworks. No libraries. No build step. Five tiny machines built solo in plain HTML, CSS &amp; JavaScript — a typing-rhythm lock, a pixel studio, a two-window portal, a 50K-log firehose, and a full logic-lab simulator.</p>
+  <div class="hero-cta">
+    <a class="btn btn-orange" href="#missions">Enter the missions ↓</a>
+    <a class="btn" href="https://github.com/chintanmange9-ops/script-wars-2026" target="_blank" rel="noopener">GitHub repo ↗</a>
+  </div>
+  <div class="stats" aria-label="Event stats">
+    <div class="stat"><b>1,000</b><span>Points on the board</span></div>
+    <div class="stat"><b>5</b><span>Apps · 1 repo</span></div>
+    <div class="stat"><b>0</b><span>Libraries harmed</span></div>
+  </div>
+</section>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="tickerTrack">
+    <span>⚡ 1,000 points</span><span>💻 Pure vanilla JS</span><span>🚫 Zero libraries</span><span>🏆 5 missions</span><span>✦ Solo build</span><span>📦 One repo</span><span>🌙 24-hour sprint</span><span>✦ Ship real software</span>
+  </div>
+</div>
+
+<svg class="steps" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1200 30">
+  <defs>
+    <pattern id="pxsteps" x="0" y="0" width="96" height="30" patternUnits="userSpaceOnUse">
+      <path d="M0,30 L0,22 L16,22 L16,15 L32,15 L32,8 L48,8 L48,0 L64,0 L64,8 L80,8 L80,15 L96,15 L96,30 Z" fill="#050505"></path>
+    </pattern>
+  </defs>
+  <rect width="1200" height="30" fill="url(#pxsteps)"></rect>
+</svg>
+
+<main class="missions" id="missions">
+  <div class="wrap">
+    <p class="sec-label">Console · Mission Index</p>
+    <h2>The Missions</h2>
+    <p class="sec-sub">Pick a row and play. Every build is a single self-contained page — view source if you don’t believe the “no libraries” part.</p>
+    <ol class="index">
+      <li><a href="01-cadence-lock/">
+        <span class="num">01</span>
+        <span><span class="name">CadenceLock (Lite)</span><span class="desc">Keystroke-dynamics lock: enroll your typing rhythm 3×, then log in with the same passphrase <em>and</em> the same rhythm.</span></span>
+        <span class="pts">100 pts</span><span class="arrow" aria-hidden="true">→</span>
+      </a></li>
+      <li><a href="02-pixel-replay/">
+        <span class="num">02</span>
+        <span><span class="name">PixelReplay</span><span class="desc">16×16 pixel-art studio with click-and-drag painting, stroke-grouped Undo/Redo, and a time-lapse replay of your drawing.</span></span>
+        <span class="pts">100 pts</span><span class="arrow" aria-hidden="true">→</span>
+      </a></li>
+      <li><a href="03-portal-tab/">
+        <span class="num">03</span>
+        <span><span class="name">PortalTab (2-Window)</span><span class="desc">One ball, two browser windows. Place them side by side and flick it through the glowing shared edge — a live PortalTab.</span></span>
+        <span class="pts">2-window</span><span class="arrow" aria-hidden="true">→</span>
+      </a></li>
+      <li><a href="04-logstream-50k/">
+        <span class="num">04</span>
+        <span><span class="name">LogStream 50K (Lite)</span><span class="desc">50,000+ logs, live-streamed, never more than ~60 in the DOM. Pause, filter, search, and jump match-to-match.</span></span>
+        <span class="pts">Virtualized</span><span class="arrow" aria-hidden="true">→</span>
+      </a></li>
+      <li><a href="05-gatecraft/">
+        <span class="num">05</span>
+        <span><span class="name">GateCraft (Lite)</span><span class="desc">Drag-and-drop logic lab: wire AND/OR/NOT/XOR gates, flip toggles, light LEDs — Half Adder &amp; SR-Latch presets included.</span></span>
+        <span class="pts">400 pts</span><span class="arrow" aria-hidden="true">→</span>
+      </a></li>
+    </ol>
   </div>
 </main>
-<footer>Built solo in vanilla HTML · CSS · JavaScript for Script Wars 2026 (GeekHaven). Source: <a href="https://github.com/chintanmange9-ops/script-wars-2026" style="color:#7cc4ff">github.com/chintanmange9-ops/script-wars-2026</a></footer>
+
+<footer>
+  <div class="foot-grid">
+    <div class="foot-cell">
+      <p class="foot-label">Console</p>
+      <p class="foot-title">Script Wars <span class="org">· 2026</span></p>
+      <p>Five vanilla builds, one repo, zero libraries. Built solo in Mumbai during the 24-hour Script Wars sprint.</p>
+      <p class="coords">19.07°N 72.87°E</p>
+      <p class="coords-sub">Mumbai, India</p>
+    </div>
+    <div class="foot-cell">
+      <p class="foot-label">Index</p>
+      <ul class="foot-links">
+        <li><a href="01-cadence-lock/"><span class="n">01</span> /01-cadence-lock</a></li>
+        <li><a href="02-pixel-replay/"><span class="n">02</span> /02-pixel-replay</a></li>
+        <li><a href="03-portal-tab/"><span class="n">03</span> /03-portal-tab</a></li>
+        <li><a href="04-logstream-50k/"><span class="n">04</span> /04-logstream-50k</a></li>
+        <li><a href="05-gatecraft/"><span class="n">05</span> /05-gatecraft</a></li>
+      </ul>
+    </div>
+    <div class="foot-cell">
+      <p class="foot-label">Source</p>
+      <ul class="foot-links">
+        <li><a href="https://github.com/chintanmange9-ops/script-wars-2026" target="_blank" rel="noopener"><span class="n">06</span> github.com/chintanmange9-ops/script-wars-2026 ↗</a></li>
+        <li><a href="https://geekhaven-scriptwars-2026.vercel.app" target="_blank" rel="noopener"><span class="n">07</span> geekhaven-scriptwars-2026.vercel.app ↗</a></li>
+      </ul>
+      <p style="margin-top:16px">Every app is plain HTML/CSS/JS — open the repo and check. No build step, no CDN, no tracking.</p>
+    </div>
+  </div>
+  <div class="foot-base">
+    <span>© 2026 Chintan Mange · DJSCE Mumbai</span>
+    <span>Ship real software ✦</span>
+  </div>
+</footer>
+
+<script>
+  // Duplicate ticker content once for a seamless loop.
+  (function () {
+    var t = document.getElementById("tickerTrack");
+    if (t) t.innerHTML += t.innerHTML;
+  })();
+</script>
 </body>
 </html>
